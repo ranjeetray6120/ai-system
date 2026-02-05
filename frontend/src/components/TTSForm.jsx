@@ -31,7 +31,11 @@ export default function TTSForm() {
             setAudioUrl(url);
             setProgress(100);
         } catch (err) {
-            setError('Failed to generate audio. Please try again.');
+            if (err.code === 'ECONNABORTED') {
+                setError('Audio generation timed out. Try with a shorter text.');
+            } else {
+                setError(err.response?.data?.message || 'Failed to generate audio. Please try again.');
+            }
             console.error(err);
             setProgress(0);
         } finally {

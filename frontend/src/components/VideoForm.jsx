@@ -50,7 +50,11 @@ export default function VideoForm() {
             setVideoUrl(url);
             setProgress(100);
         } catch (err) {
-            setError('Failed to generate video. Ensure backend supports multipart.');
+            if (err.code === 'ECONNABORTED') {
+                setError('Video generation timed out. This often happens for large files.');
+            } else {
+                setError(err.response?.data?.message || 'Failed to generate video. Ensure backend supports multipart.');
+            }
             console.error(err);
             setProgress(0);
         } finally {

@@ -5,6 +5,7 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import com.medig.services.HuggingFaceService;
 
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.util.LinkedMultiValueMap;
@@ -21,6 +22,9 @@ public class MediaController {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private HuggingFaceService huggingFaceService;
 
     @PostMapping("/tts")
     public ResponseEntity<?> generateAudio(@RequestBody Map<String, Object> payload) {
@@ -43,19 +47,14 @@ public class MediaController {
 
     @PostMapping("/image")
     public ResponseEntity<?> generateImage(@RequestBody Map<String, Object> payload) {
-        String url = aiServiceUrl + "/api/image/";
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(payload, headers);
-
+        String prompt = (String) payload.get("prompt");
         try {
-            ResponseEntity<byte[]> response = restTemplate.postForEntity(url, request, byte[].class);
+            byte[] imageBytes = huggingFaceService.generateImage(prompt);
             return ResponseEntity.ok()
                     .contentType(MediaType.IMAGE_JPEG)
-                    .body(response.getBody());
+                    .body(imageBytes);
         } catch (Exception e) {
-            return ResponseEntity.status(500).body("Error calling AI Service: " + e.getMessage());
+            return ResponseEntity.status(500).body("Error calling Replicate AI Service: " + e.getMessage());
         }
     }
 

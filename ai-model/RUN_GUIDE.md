@@ -29,8 +29,7 @@ uvicorn main:app --host 0.0.0.0 --port 8000
 ### Production Mode (Background)
 To keep the service running after you close the terminal:
 ```bash
-nohup uvicorn main:app --host 0.0.0.0 --port 8000 > ai_model.log 2>&1 &
-```
+tail -f ai_model.log```
 
 ## 4. Model Downloading
 The first time you run the service or generate media, the system will **automatically download** several GBs of model weights from Hugging Face:

@@ -38,7 +38,11 @@ export default function ImageForm() {
             setImageUrl(url);
             setProgress(100);
         } catch (err) {
-            setError('Failed to generate image.');
+            if (err.code === 'ECONNABORTED') {
+                setError('Generation timed out. Please try again with a simpler prompt or shorter duration.');
+            } else {
+                setError(err.response?.data?.message || 'Failed to generate image.');
+            }
             console.error(err);
             setProgress(0);
         } finally {
